@@ -1,0 +1,44 @@
+name: Rendimiento – ejecución programada / bajo demanda
+
+on:
+  schedule:
+    - cron: "0 6 * * 1-5"      # load diario en días laborales (UTC)
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: "Escenario k6"
+        type: choice
+        options: [load, stress, spike, soak]
+        default: stress
+      time_scale:
+        description: "Factor de duración (1 = completa)"
+        default: "1"
+      stress_peak:
+        description: "VUs del escalón máximo de stress (60 = referencia del enunciado)"
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SCENARIO: ${{ github.event.inputs.scenario || 'load' }}
+      TIME_SCALE: ${{ github.event.inputs.time_scale || '1' }}
+      STRESS_PEAK: ${{ github.event.inputs.stress_peak || '60' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20", cache: npm }
+      - uses: grafana/setup-k6-action@v1
+      - run: npm ci
+      # Sólo contra la pila efímera levantada en el runner (nunca contra servicios compartidos o productivos)
+      - run: node scripts/with-stack.js -- k6 run -e SCENARIO=$SCENARIO -e TIME_SCALE=$TIME_SCALE -e STRESS_PEAK=$STRESS_PEAK perf/k6/reserva360.js
+      - name: Resumen en el job
+        if: always()
+        run: '[ -f "artifacts/k6/${SCENARIO}-summary.md" ] && cat "artifacts/k6/${SCENARIO}-summary.md" >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "reports-k6-${{ env.SCENARIO }}", path: artifacts/k6/ }

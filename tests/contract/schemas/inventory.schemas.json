@@ -1,0 +1,66 @@
+{
+  "$comment": "Esquemas derivados del comportamiento REAL de src/inventory.js (ver qa-deliverables/03-contract/contract-map.md). Versión de contrato: 1.0.0",
+  "definitions": {
+    "ErrorEnvelope": {
+      "type": "object",
+      "required": ["error"],
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "code": { "type": "string", "pattern": "^[A-Z][A-Z_]+$" },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "Room": {
+      "type": "object",
+      "required": ["id", "name", "type", "pricePerNight", "capacity", "available"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^R\\d+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "type": { "type": "string", "minLength": 1 },
+        "pricePerNight": { "type": "number", "exclusiveMinimum": 0 },
+        "capacity": { "type": "integer", "minimum": 1 },
+        "available": { "type": "boolean" }
+      }
+    },
+    "RoomList": {
+      "type": "object",
+      "required": ["data"],
+      "additionalProperties": false,
+      "properties": { "data": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/Room" } } }
+    },
+    "RoomDetail": {
+      "type": "object",
+      "required": ["data"],
+      "additionalProperties": false,
+      "properties": { "data": { "$ref": "#/definitions/Room" } }
+    },
+    "Availability": {
+      "type": "object",
+      "required": ["roomId", "available", "checkedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "roomId": { "type": "string" },
+        "available": { "type": "boolean" },
+        "checkedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ReserveResult": {
+      "type": "object",
+      "required": ["roomId", "reserved", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "roomId": { "type": "string" },
+        "reserved": { "const": true },
+        "status": { "const": "HELD" }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="14" failures="0" errors="0" time="3.687">
+  <testsuite name="Contrato proveedor inventory-api (JSON Schema)" errors="0" failures="0" skipped="0" timestamp="2026-12-10T00:52:56" time="1.797" tests="11">
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-01 GET /rooms/:id/availability → 200 Availability (disponible)" time="0.23">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-02 GET /rooms/:id/availability → 200 Availability (no disponible, R103)" time="0.148">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-03 GET /rooms/:id/availability → 404 ErrorEnvelope ROOM_NOT_FOUND" time="0.188">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-04 POST /rooms/:id/reserve → 200 ReserveResult (HELD) y deja la habitación no disponible" time="0.127">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-05 POST /rooms/:id/reserve → 409 ErrorEnvelope ROOM_UNAVAILABLE (conflicto)" time="0.122">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-06 GET /rooms → 200 RoomList y GET /rooms/:id → 200 RoomDetail" time="0.13">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema) SC-07 estructura de error estable: TODOS los errores del proveedor usan {error:{code,message}}" name="GET /rooms/R999 → 404 ROOM_NOT_FOUND" time="0.117">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema) SC-07 estructura de error estable: TODOS los errores del proveedor usan {error:{code,message}}" name="GET /rooms/R999/availability → 404 ROOM_NOT_FOUND" time="0.119">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema) SC-07 estructura de error estable: TODOS los errores del proveedor usan {error:{code,message}}" name="POST /rooms/R999/reserve → 404 ROOM_NOT_FOUND" time="0.123">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema) SC-07 estructura de error estable: TODOS los errores del proveedor usan {error:{code,message}}" name="POST /rooms/R103/reserve → 409 ROOM_UNAVAILABLE" time="0.122">
+    </testcase>
+    <testcase classname="Contrato proveedor inventory-api (JSON Schema)" name="SC-08 comprobación del propio esquema: un cuerpo con campo renombrado NO valida (el esquema detecta rupturas)" time="0.116">
+    </testcase>
+  </testsuite>
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-10T00:52:57" time="1.592" tests="1">
+    <testcase classname="" name="La Inventory API cumple TODOS los contratos del consumidor booking-api" time="0.857">
+    </testcase>
+  </testsuite>
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-10T00:52:59" time="0.241" tests="2">
+    <testcase classname="" name="NEG-01 la verificación Pact FALLA contra un proveedor con cambios incompatibles" time="0.081">
+    </testcase>
+    <testcase classname="" name="NEG-02 el pact generado contiene al menos 5 contratos (interacciones) con estados de proveedor" time="0.002">
+    </testcase>
+  </testsuite>
+</testsuites>

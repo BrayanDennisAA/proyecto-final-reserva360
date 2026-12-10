@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="6" failures="0" errors="0" time="4.826">
+  <testsuite name="Resiliencia Booking → Inventory" errors="0" failures="0" skipped="0" timestamp="2026-12-10T00:53:00" time="4.768" tests="6">
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-01 [REAL] Inventory caído → 503 controlado; al recuperarse, Booking vuelve a operar SIN reiniciarse" time="0.628">
+    </testcase>
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-02 [STUB] 5xx transitorio en disponibilidad → no se crea reserva; tras recuperarse se confirma (sin reintento automático)" time="0.211">
+    </testcase>
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-03 [STUB] respuesta no JSON del proveedor (p. ej. HTML de un proxy 502) → 503 controlado" time="0.174">
+    </testcase>
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-04 [STUB] proveedor lento (1.5 s): Booking espera y completa (comportamiento actual: sin timeout propio)" time="1.672">
+    </testcase>
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-G01 [BRECHA G-01] Booking debería aplicar un timeout a Inventory (responder 503 en ≤ 1.5 s si el proveedor tarda 3 s)" time="1.622">
+    </testcase>
+    <testcase classname="Resiliencia Booking → Inventory" name="RS-G02 [BRECHA G-02] tras un corte AMBIGUO en reserve (el proveedor reservó pero la respuesta se perdió) no debería quedar una habitación retenida sin reserva" time="0.199">
+    </testcase>
+  </testsuite>
+</testsuites>

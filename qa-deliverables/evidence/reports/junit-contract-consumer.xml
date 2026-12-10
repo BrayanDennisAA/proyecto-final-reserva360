@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="4" failures="0" errors="0" time="1.497">
+  <testsuite name="Contrato consumidor: booking-api → inventory-api" errors="0" failures="0" skipped="0" timestamp="2026-12-10T00:52:54" time="1.449" tests="4">
+    <testcase classname="Contrato consumidor: booking-api → inventory-api" name="C-01 + C-04: disponibilidad 200 (available:true) y reserva 200 (HELD) → Booking confirma 201" time="0.208">
+    </testcase>
+    <testcase classname="Contrato consumidor: booking-api → inventory-api" name="C-02: habitación inexistente → 404 con estructura de error estable → Booking propaga 404" time="0.215">
+    </testcase>
+    <testcase classname="Contrato consumidor: booking-api → inventory-api" name="C-03: habitación NO disponible (200, available:false) → Booking rechaza 409 sin llamar a reserve" time="0.171">
+    </testcase>
+    <testcase classname="Contrato consumidor: booking-api → inventory-api" name="C-05 + C-06: conflicto al reservar (409 con estructura de error) → Booking propaga 409 y no registra reserva" time="0.183">
+    </testcase>
+  </testsuite>
+</testsuites>

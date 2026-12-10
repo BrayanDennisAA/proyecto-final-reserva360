@@ -1,0 +1,92 @@
+Running one project: contract
+
+Verifying a pact between [1mbooking-api[0m and [1minventory-api[0m
+
+  C-01 consulta de disponibilidad de una habitación disponible (1ms loading, 28ms verification)
+     Given la habitación R101 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+  C-02 consulta de disponibilidad de una habitación inexistente (1ms loading, 14ms verification)
+     Given la habitación R999 no existe
+    returns a response which
+      has status code [1m404[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+  C-03 consulta de disponibilidad de una habitación no disponible (1ms loading, 12ms verification)
+     Given la habitación R103 no está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+  C-04 solicitud de reserva exitosa de una habitación disponible (1ms loading, 7ms verification)
+     Given la habitación R101 está disponible
+    returns a response which
+      has status code [1m200[0m ([31mFAILED[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+  C-06 consulta de disponibilidad previa al conflicto (1ms loading, 7ms verification)
+     Given la habitación R102 está disponible
+    returns a response which
+      has status code [1m200[0m ([32mOK[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+  C-05 solicitud de reserva sobre una habitación ya reservada (conflicto) (1ms loading, 7ms verification)
+     Given la habitación R102 fue reservada por otro cliente después de la consulta
+    returns a response which
+      has status code [1m409[0m ([31mFAILED[0m)
+      includes headers
+        "[1mContent-Type[0m" with value "[1mapplication/json; charset=utf-8[0m" ([32mOK[0m)
+      has a matching body ([31mFAILED[0m)
+
+
+Failures:
+
+1) Verifying a pact between booking-api and inventory-api Given la habitación R101 está disponible - C-01 consulta de disponibilidad de una habitación disponible
+    1.1) has a matching body
+           [1m$[0m -> Actual map is missing the following keys: available
+2) Verifying a pact between booking-api and inventory-api Given la habitación R999 no existe - C-02 consulta de disponibilidad de una habitación inexistente
+    2.1) has a matching body
+           [1m$.error[0m -> Type mismatch: Expected 'ROOM_NOT_FOUND' (String) to be the same type as {"code":"ROOM_NOT_FOUND","message":"Habitación no encontrada"} (Object)
+3) Verifying a pact between booking-api and inventory-api Given la habitación R103 no está disponible - C-03 consulta de disponibilidad de una habitación no disponible
+    3.1) has a matching body
+           [1m$[0m -> Actual map is missing the following keys: available
+4) Verifying a pact between booking-api and inventory-api Given la habitación R101 está disponible - C-04 solicitud de reserva exitosa de una habitación disponible
+    4.1) has a matching body
+           [1m$[0m -> Actual map is missing the following keys: reserved, roomId, status
+    4.2) has status code 200
+           expected [31m200[0m but was [32m422[0m
+5) Verifying a pact between booking-api and inventory-api Given la habitación R102 está disponible - C-06 consulta de disponibilidad previa al conflicto
+    5.1) has a matching body
+           [1m$[0m -> Actual map is missing the following keys: available
+6) Verifying a pact between booking-api and inventory-api Given la habitación R102 fue reservada por otro cliente después de la consulta - C-05 solicitud de reserva sobre una habitación ya reservada (conflicto)
+    6.1) has a matching body
+           [1m$.error[0m -> Type mismatch: Expected 'CONFLICT' (String) to be the same type as {"code":"ROOM_UNAVAILABLE","message":"La habitación no está disponible"} (Object)
+    6.2) has status code 409
+           expected [31m409[0m but was [32m422[0m
+
+There were 6 pact failures
+
+[00:53:29.601] ERROR (5008): pact-core@15.2.1: Verification unsuccessful
+(node:5008) [DEP0060] DeprecationWarning: The `util._extend` API is deprecated. Please use Object.assign() instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+PASS contract tests/contract/provider/breaking-change.negative.test.js
+  ✓ NEG-01 la verificación Pact FALLA contra un proveedor con cambios incompatibles (118 ms)
+  ✓ NEG-02 el pact generado contiene al menos 5 contratos (interacciones) con estados de proveedor (2 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       2 passed, 2 total
+Snapshots:   0 total
+Time:        0.892 s, estimated 1 s
+Ran all test suites matching /breaking-change/i.

@@ -1,0 +1,35 @@
+<testsuites id="" name="" tests="11" failures="0" skipped="0" errors="0" time="21.929782">
+<testsuite name="reserva360.spec.js" timestamp="2026-12-10T00:53:30.605Z" hostname="chromium" tests="11" failures="0" skipped="0" time="20.862" errors="0">
+<testcase name="Reserva360 UI › UI-01 la pantalla carga y presenta las habitaciones con su disponibilidad" classname="reserva360.spec.js" time="0.913">
+</testcase>
+<testcase name="Reserva360 UI › UI-02 la habitación no disponible (R103) no puede seleccionarse para una reserva" classname="reserva360.spec.js" time="1.759">
+</testcase>
+<testcase name="Reserva360 UI › UI-03 un usuario completa una reserva válida y recibe confirmación" classname="reserva360.spec.js" time="1.354">
+</testcase>
+<testcase name="Reserva360 UI › UI-04 solicitudes inválidas o incompletas muestran validación comprensible › UI-04a campos vacíos: el navegador bloquea el envío y no se llama a la API" classname="reserva360.spec.js" time="1.174">
+</testcase>
+<testcase name="Reserva360 UI › UI-04 solicitudes inválidas o incompletas muestran validación comprensible › UI-04b noches fuera de rango (0 y 31): el navegador bloquea el envío" classname="reserva360.spec.js" time="1.388">
+</testcase>
+<testcase name="Reserva360 UI › UI-04 solicitudes inválidas o incompletas muestran validación comprensible › UI-04c habitación sin seleccionar: el navegador exige elegir una habitación" classname="reserva360.spec.js" time="1.225">
+</testcase>
+<testcase name="Reserva360 UI › UI-04 solicitudes inválidas o incompletas muestran validación comprensible › UI-04d nombre sólo con espacios: pasa la validación del navegador y la API responde con mensaje comprensible" classname="reserva360.spec.js" time="1.109">
+</testcase>
+<testcase name="Reserva360 UI › UI-05 tras confirmar, la habitación deja de estar disponible y la reserva aparece en el listado" classname="reserva360.spec.js" time="1.36">
+</testcase>
+<testcase name="Reserva360 UI › UI-06 conflicto: otro cliente reserva la misma habitación antes de confirmar → mensaje de error y sin reserva nueva" classname="reserva360.spec.js" time="1.396">
+</testcase>
+<testcase name="Reserva360 UI › UI-07 Inventory caído: la UI informa &apos;Servicio no disponible&apos; sin romperse" classname="reserva360.spec.js" time="0.799">
+</testcase>
+<testcase name="Reserva360 UI › UI-D01 [DEFECTO D-03] el nombre del huésped se muestra como texto y no ejecuta HTML/JS" classname="reserva360.spec.js" time="8.385">
+<properties>
+<property name="fail" value="D-03: XSS almacenado en el listado de reservas (public/app.js usa innerHTML)">
+</property>
+</properties>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|../ui/test-results/reserva360-Reserva360-UI-U-a4966--texto-y-no-ejecuta-HTML-JS-chromium/error-context.md]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>

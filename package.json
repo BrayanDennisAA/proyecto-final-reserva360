@@ -1,0 +1,42 @@
+{
+  "name": "reserva360-proyecto-final",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicacion base para el proyecto final de QA Automation",
+  "main": "src/dev.js",
+  "scripts": {
+    "start": "node src/dev.js",
+    "start:gateway": "node src/gateway.js",
+    "start:inventory": "node src/inventory.js",
+    "start:booking": "node src/booking.js",
+    "build": "node scripts/validate-build.js",
+    "test:integration": "cross-env REPORT_NAME=integration jest --selectProjects integration --runInBand",
+    "test:contract:consumer": "cross-env REPORT_NAME=contract-consumer jest --selectProjects contract --runInBand --testPathPattern tests/contract/consumer",
+    "test:contract:verify": "cross-env REPORT_NAME=contract-provider jest --selectProjects contract --runInBand --testPathPattern tests/contract/provider",
+    "test:contract": "npm run test:contract:consumer && npm run test:contract:verify",
+    "test:resilience": "cross-env REPORT_NAME=resilience jest --selectProjects resilience --runInBand",
+    "test:ui": "playwright test",
+    "test:perf:smoke": "node scripts/with-stack.js -- k6 run -e SCENARIO=smoke perf/k6/reserva360.js",
+    "test:perf:load": "node scripts/with-stack.js -- k6 run -e SCENARIO=load perf/k6/reserva360.js",
+    "test:perf:stress": "node scripts/with-stack.js -- k6 run -e SCENARIO=stress perf/k6/reserva360.js",
+    "test:perf:spike": "node scripts/with-stack.js -- k6 run -e SCENARIO=spike perf/k6/reserva360.js",
+    "test:perf:soak": "node scripts/with-stack.js -- k6 run -e SCENARIO=soak perf/k6/reserva360.js",
+    "test:all": "npm run build && npm run test:integration && npm run test:contract && npm run test:ui && npm run test:resilience && npm run test:perf:smoke",
+    "demo:gate-failure": "node scripts/demo-gate-failure.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@pact-foundation/pact": "^13.2.0",
+    "@playwright/test": "1.63.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cross-env": "10.1.0",
+    "jest": "^29.7.0",
+    "jest-junit": "^17.0.0"
+  }
+}

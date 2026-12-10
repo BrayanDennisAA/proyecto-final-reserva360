@@ -1,0 +1,23 @@
+
+=== k6 smoke (TIME_SCALE=0.2) → FAIL ===
+  http_reqs (total)                          28
+  http_reqs (req/s)                          2.30
+  http_req_failed                            82.14 %
+  http_req_duration avg / p95 / max (ms)     8.32 / 34.15 / 53.61
+  query_duration p95 (ms)                    8.09
+  booking_duration p95 (ms)                  36.72
+  checks (pass rate)                         8.00 %
+  business_checks (pass rate)                14.81 %
+  bookings_confirmed (201)                   0
+  bookings_rejected_409                      0
+  VUs máx.                                   1
+  duración de la prueba (s)                  12.2
+  Thresholds:
+   [FAIL] http_req_failed  rate<0.01
+   [PASS] http_req_duration{kind:query}  p(95)<800
+   [PASS] query_duration  p(95)<800
+   [FAIL] business_checks  rate>0.99
+   [FAIL] checks  rate>0.99
+   [PASS] booking_duration  p(95)<1500
+   [PASS] http_req_duration{kind:booking}  p(95)<1500
+time="2026-12-10T00:53:28Z" level=error msg="thresholds on metrics 'business_checks, checks, http_req_failed' have been crossed"

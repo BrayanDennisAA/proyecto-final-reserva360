@@ -1,0 +1,180 @@
+name: CI – Reserva360 Quality Gates
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "20"   # engines.node >= 20
+  CI: "true"
+
+jobs:
+  build:
+    name: Build / validación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run build
+
+  integration:
+    name: Pruebas de integración
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run test:integration
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports-integration, path: artifacts/reports/, if-no-files-found: warn }
+
+  contract:
+    name: Contratos consumidor/proveedor (Pact + JSON Schema)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run test:contract      # 1) el consumidor genera el pact  2) el proveedor lo verifica
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-contract
+          path: |
+            artifacts/reports/
+            pacts/
+          if-no-files-found: warn
+
+  ui:
+    name: Pruebas UI (Playwright)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-ui
+          path: |
+            artifacts/ui/playwright-report/
+            artifacts/ui/test-results/
+            artifacts/reports/
+          if-no-files-found: warn
+
+  resilience:
+    name: Pruebas de resiliencia
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run test:resilience
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports-resilience, path: artifacts/reports/, if-no-files-found: warn }
+
+  perf-smoke:
+    name: k6 smoke (gate de rendimiento)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - uses: grafana/setup-k6-action@v1
+      - run: npm ci
+      # k6 sale con código 99 si se incumple un threshold → el job (y el gate) fallan
+      - run: npm run test:perf:smoke
+      - name: Resumen en el job
+        if: always()
+        run: '[ -f artifacts/k6/smoke-summary.md ] && cat artifacts/k6/smoke-summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports-k6-smoke, path: artifacts/k6/, if-no-files-found: warn }
+
+  perf-load:
+    name: k6 load (sólo al integrar en main)
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - uses: grafana/setup-k6-action@v1
+      - run: npm ci
+      - run: npm run test:perf:load
+      - name: Resumen en el job
+        if: always()
+        run: '[ -f artifacts/k6/load-summary.md ] && cat artifacts/k6/load-summary.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: reports-k6-load, path: artifacts/k6/, if-no-files-found: warn }
+
+  quality-gate:
+    name: Quality Gate (requisito para fusionar)
+    if: always()
+    needs: [build, integration, contract, ui, resilience, perf-smoke, perf-load]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluar resultado de las suites obligatorias
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          # perf-load se omite (skipped) en pull_request; el resto debe ser success.
+          bad=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success" and .value.result != "skipped") | .key')
+          required=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.key != "perf-load" and .value.result != "success") | .key')
+          if [ -n "$bad" ] || [ -n "$required" ]; then
+            echo "::error::Quality Gate FALLIDO. Suites con problema: $bad $required"; exit 1
+          fi
+          echo "Quality Gate superado."
+
+  deploy-demo:
+    name: Despliegue a demo (opcional, protegido)
+    # Sólo en main, tras el gate, y sólo si el repositorio define la variable ENABLE_DEMO_DEPLOY=true.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_DEMO_DEPLOY == 'true'
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    environment: demo        # configurar revisores requeridos en Settings → Environments
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar aplicación (artefacto desplegable)
+        run: tar czf reserva360.tgz src public package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with: { name: reserva360-release, path: reserva360.tgz }
+      - name: Desplegar
+        run: |
+          echo "OPEN QUESTION: el destino de despliegue (PaaS/VM) no está definido en el enunciado."
+          echo "Reemplace este paso por el despliegue real usando secretos del entorno 'demo' (p. ej. DEMO_DEPLOY_TOKEN)."

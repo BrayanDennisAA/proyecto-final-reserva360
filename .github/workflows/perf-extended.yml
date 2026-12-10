@@ -2,7 +2,7 @@ name: Rendimiento – ejecución programada / bajo demanda
 
 on:
   schedule:
-    - cron: "0 6 * * 1-5"      # load diario en días laborales (UTC)
+    - cron: "0 18 * * 1-5"     
   workflow_dispatch:
     inputs:
       scenario:

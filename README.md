@@ -3,7 +3,7 @@
 Aplicación base (Gateway+UI :3000, Inventory API :4001, Booking API :4002) + estrategia y automatización de calidad: integración, contrato, UI, rendimiento, resiliencia y CI/CD con Quality Gates. **La aplicación base no se modificó.**
 
 ## Link Video
-[![Video](https://drive.google.com/file/d/1sH236DByQadXL4EhC5TiDRJO3AMz5DN7/view?usp=sharing)
+[Video](https://drive.google.com/file/d/1sH236DByQadXL4EhC5TiDRJO3AMz5DN7/view?usp=sharing)
 
 ## Requisitos
 Node.js ≥ 20 · npm · [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/) ≥ 0.55 (sólo rendimiento) · Python 3 + matplotlib (opcional, sólo gráficas).

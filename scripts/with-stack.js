@@ -8,6 +8,9 @@
  */
 const { spawn } = require("node:child_process");
 const { startFullStack } = require("../tests/helpers/stack");
+require('node:fs').mkdirSync(process.env.SUMMARY_DIR || 'artifacts/k6', {
+  recursive: true,
+});
 
 const sep = process.argv.indexOf("--");
 const cmd = sep >= 0 ? process.argv.slice(sep + 1) : [];
